@@ -44,7 +44,11 @@ Singleton {
     property bool rightPanelHotZone: true
     property bool notifDnd: false
     property bool leftPanelLock: false
+    property bool leftPanelReserve: false
     property bool rightPanelLock: false
+    // Dock mode: either side panel becomes its own edge-anchored layer surface with an
+    // exclusive zone, so Hyprland tiles around it instead of under it.
+    property bool rightPanelReserve: false
     property int leftPanelWidth: 500
     property int rightPanelWidth: 350
     // Shared navigation side panel width (Booru/Manga/ChatBot), dragged on its right edge, persisted.
@@ -610,6 +614,14 @@ Singleton {
         return override === undefined ? fallback : !!override;
     }
 
+    // Reserve is a per-side mode, not a per-monitor size.
+    function panelReserveFor(side) {
+        return side === "left" ? root.leftPanelReserve : root.rightPanelReserve;
+    }
+    function setPanelReserveFor(side, on) {
+        return root.updateSetting(side === "left" ? "leftPanel.reserve" : "rightPanel.reserve", !!on);
+    }
+
     function leftPanelWidgetFor(monitorName) {
         const name = String(monitorName || "");
         const override = name !== "" ? root.leftPanelByMonitor[name]?.widget : undefined;
@@ -740,7 +752,9 @@ Singleton {
             "leftPanel.hotZone": "leftPanelHotZone",
             "rightPanel.hotZone": "rightPanelHotZone",
             "leftPanel.lock": "leftPanelLock",
+            "leftPanel.reserve": "leftPanelReserve",
             "rightPanel.lock": "rightPanelLock",
+            "rightPanel.reserve": "rightPanelReserve",
             "leftPanel.width": "leftPanelWidth",
             "leftPanel.navWidth": "leftNavPanelWidth",
             "leftPanel.widget": "leftPanelWidget",
@@ -909,6 +923,7 @@ Singleton {
                         value: root.leftPanelHotZone
                     },
                     lock: root.leftPanelLock,
+                    reserve: root.leftPanelReserve,
                     width: root.leftPanelWidth,
                     navWidth: root.leftNavPanelWidth,
                     monitors: root.leftPanelByMonitor,
@@ -924,6 +939,7 @@ Singleton {
                         value: root.rightPanelHotZone
                     },
                     lock: root.rightPanelLock,
+                    reserve: root.rightPanelReserve,
                     width: root.rightPanelWidth,
                     monitors: root.rightPanelByMonitor,
                     // Icons are code-owned: persist only {name, enabled} +
@@ -1146,7 +1162,9 @@ Singleton {
                 root.rightPanelHotZone = s.rightPanel?.hotZone?.value ?? true;
                 root.notifDnd = s.notifications?.dnd ?? false;
                 root.leftPanelLock = !!s.leftPanel?.lock;
+                root.leftPanelReserve = !!s.leftPanel?.reserve;
                 root.rightPanelLock = !!s.rightPanel?.lock;
+                root.rightPanelReserve = !!s.rightPanel?.reserve;
                 root.leftPanelWidth = (typeof s.leftPanel?.width === "object" && s.leftPanel?.width !== null ? s.leftPanel.width.value : s.leftPanel?.width) ?? 400;
                 const _nw = s.leftPanel?.navWidth;
                 const _nwV = (typeof _nw === "object" && _nw !== null ? _nw.value : _nw);
@@ -1637,7 +1655,13 @@ Singleton {
         function onLeftPanelLockChanged() {
             root.schedulePersist();
         }
+        function onLeftPanelReserveChanged() {
+            root.schedulePersist();
+        }
         function onRightPanelLockChanged() {
+            root.schedulePersist();
+        }
+        function onRightPanelReserveChanged() {
             root.schedulePersist();
         }
         function onLeftPanelWidthChanged() {

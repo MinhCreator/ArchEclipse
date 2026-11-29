@@ -68,6 +68,27 @@ ShellRoot {
 
     }
 
+    // Opt-in side docks: one shared window component per side, dormant until that side
+    // reserves its column. Both panels still live inline in the bar otherwise.
+    Variants {
+        model: Quickshell.screens
+
+        SidePanelWindow {
+            required property ShellScreen modelData
+            screen: modelData
+            side: "left"
+        }
+    }
+    Variants {
+        model: Quickshell.screens
+
+        SidePanelWindow {
+            required property ShellScreen modelData
+            screen: modelData
+            side: "right"
+        }
+    }
+
     // Standalone media controls (SUPER+M), independently toggleable per screen.
     Variants {
         model: Quickshell.screens
@@ -87,7 +108,6 @@ ShellRoot {
     LockScreen {
     }
 
-    // Left/right content + toasts are pills around the main pill (Bar.qml, islands/),
-    // routed by SUPER+L/R and HotZones — no side-panel windows, no exclusive zones.
-
+    // Left/right content + toasts are pills around the main pill (Bar.qml, islands/);
+    // only the opt-in SidePanelWindow docks reserve side-panel exclusive zones.
 }

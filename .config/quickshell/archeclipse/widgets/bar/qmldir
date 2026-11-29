@@ -10,6 +10,7 @@ HotZone 1.0 HotZone.qml
 MediaSidePill 1.0 MediaSidePill.qml
 NetworkWidget 1.0 NetworkWidget.qml
 PillBorderMeter 1.0 PillBorderMeter.qml
+SidePanelWindow 1.0 SidePanelWindow.qml
 Tray 1.0 Tray.qml
 Volume 1.0 Volume.qml
 WeatherSidePill 1.0 WeatherSidePill.qml

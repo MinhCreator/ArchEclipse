@@ -23,6 +23,8 @@ Item {
     // Full monitor height from the bar owner: side islands stretch the whole vertical screen
     // like the old edge panels (the pill adds 10px padding, leaving a 5px bottom margin).
     property int screenHeight: (screen && screen.height > 0) ? screen.height : 1080
+    // Inline squares the screen-edge corner to weld into the bar; docked keeps the card rounded.
+    property bool docked: false
 
     // Fixed dropdown height: the island is a floating card, each widget fills this viewport
     // and scrolls internally (like the search island's fixed body height).
@@ -107,8 +109,8 @@ Item {
         root.syncSelectedWidget();
     }
     Component.onDestruction: {
-        Registry.unregister("left-island");
-        Registry.unregister(root.registryKey());
+        Registry.unregister("left-island", root);
+        Registry.unregister(root.registryKey(), root);
     }
     function registryKey() {
         return `left-island-${root.monitorName || Registry.monitorName}`;
@@ -297,12 +299,10 @@ Item {
                 width: 48
                 height: parent.height
                 color: Theme.surface
-                // Square on the screen-edge side so the rail runs flush
-                // into the panel's edge (mirrors bar orientation).
-                topLeftRadius: Settings.barOrientation ? 0 : Theme.radius
-                topRightRadius: Settings.barOrientation ? 0 : Theme.radius
-                bottomLeftRadius: Settings.barOrientation ? Theme.radius : 0
-                bottomRightRadius: Settings.barOrientation ? Theme.radius : 0
+                topLeftRadius: root.docked ? Theme.radius : (Settings.barOrientation ? 0 : Theme.radius)
+                topRightRadius: root.docked ? Theme.radius : (Settings.barOrientation ? 0 : Theme.radius)
+                bottomLeftRadius: root.docked ? Theme.radius : (Settings.barOrientation ? Theme.radius : 0)
+                bottomRightRadius: root.docked ? Theme.radius : (Settings.barOrientation ? Theme.radius : 0)
                 clip: true
 
                 // Widget selector rail (shared component: tab order,

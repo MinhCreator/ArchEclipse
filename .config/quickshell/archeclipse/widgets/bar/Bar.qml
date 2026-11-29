@@ -233,13 +233,13 @@ PanelWindow {
             id: pill
             // Pushed-center: islands dock to the edges and side pills chain off the main pill,
             // which centres in the remainder. `x` is rigid; leftPush/rightPush animate the pushes.
-            property real leftPush: (leftPanelPill.flag ? 8 + leftPanelPill.width + 8 : 0)
+            property real leftPush: Settings.panelReserveFor("left") ? 0 : (leftPanelPill.flag ? 8 + leftPanelPill.width + 8 : 0)
             Behavior on leftPush {
                 Anim {
                     type: Anim.DefaultSpatial
                 }
             }
-            property real rightPush: (rightPanelPill.flag ? rightPanelPill.width + 8 : 0)
+            property real rightPush: Settings.panelReserveFor("right") ? 0 : (rightPanelPill.flag ? rightPanelPill.width + 8 : 0)
             Behavior on rightPush {
                 Anim {
                     type: Anim.DefaultSpatial
@@ -564,6 +564,19 @@ PanelWindow {
                 monitorName: root.monitorName
             }
         }
+        // Releasing a dock mode hands the island back to the inline Loader, which must re-prime
+        // its pill so the two never hold the same Registry keys.
+        Connections {
+            target: Settings
+            function onLeftPanelReserveChanged() {
+                if (!Settings.panelReserveFor("left"))
+                    leftPanelPill.setShown(leftPanelPill.flag);
+            }
+            function onRightPanelReserveChanged() {
+                if (!Settings.panelReserveFor("right"))
+                    rightPanelPill.setShown(rightPanelPill.flag);
+            }
+        }
 
         // ---- left side pill (independent of the main pill) ----
         // The left island in a forever-alive cached Loader: tab/scroll/chat state survives closes.
@@ -575,7 +588,7 @@ PanelWindow {
             y: Settings.barOrientation ? 0 : parent.height - height
             width: Settings.panelWidthFor("left", root.monitorName)
             height: Math.max(400, root.screenHeight - 15)
-            visible: leftPanelPill.shown && root.barVisible
+            visible: leftPanelPill.shown && root.barVisible && !Settings.panelReserveFor("left")
             property bool primed: false
             // close folds (openT 1 -> 0 inside IslandExpandClip) then hides; a reopen mid-fold
             // cancels the hide. openT is discrete — the island's own expand stays pinned at 1.
@@ -637,7 +650,7 @@ PanelWindow {
                     y: Settings.barOrientation ? 0 : leftClip.height - leftPanelPill.height
                     width: leftPanelPill.width
                     height: leftPanelPill.height
-                    active: leftPanelPill.primed
+                    active: leftPanelPill.primed && !Settings.panelReserveFor("left")
                     visible: leftPanelPill.visible
                     asynchronous: false
                     sourceComponent: leftPage
@@ -662,7 +675,7 @@ PanelWindow {
             y: Settings.barOrientation ? 0 : parent.height - height
             width: Settings.panelWidthFor("right", root.monitorName)
             height: Math.max(400, root.screenHeight - 15)
-            visible: rightPanelPill.shown && root.barVisible
+            visible: rightPanelPill.shown && root.barVisible && !Settings.panelReserveFor("right")
             property bool primed: false
             // Open/close transition, same pattern as leftPanelPill above.
             property bool shown: false
@@ -721,7 +734,7 @@ PanelWindow {
                     y: Settings.barOrientation ? 0 : rightClip.height - rightPanelPill.height
                     width: rightPanelPill.width
                     height: rightPanelPill.height
-                    active: rightPanelPill.primed
+                    active: rightPanelPill.primed && !Settings.panelReserveFor("right")
                     visible: rightPanelPill.visible
                     asynchronous: false
                     sourceComponent: rightPage

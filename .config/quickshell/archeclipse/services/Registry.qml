@@ -21,8 +21,9 @@ QtObject {
         root._windows[name] = window
     }
 
-    function unregister(name) {
-        delete root._windows[name]
+    function unregister(name, owner) {
+        if (owner === undefined || root._windows[name] === owner)
+            delete root._windows[name]
     }
 
     // No auto-unregister helper: the engine does not expose `destroyed` as a connectable

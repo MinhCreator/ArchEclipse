@@ -13,6 +13,7 @@ Column {
     readonly property bool isLeft: root.side === "left"
     readonly property int minWidth: root.isLeft ? 500 : 250
     readonly property bool locked: Settings.panelLockFor(root.side, root.monitorName)
+    readonly property bool reserveOn: Settings.panelReserveFor(root.side)
 
     Item {
         width: 1
@@ -57,6 +58,17 @@ Column {
         onClicked: {
             Settings.setPanelLockFor(root.side, root.monitorName, !root.locked);
         }
+    }
+    // Reserve — dock this side so tiled windows resize around it.
+    AppButton {
+        width: parent.width
+        icon: Icons.windowIcon
+        pixelSize: Theme.fontSizeLarge
+        cornerRadius: Theme.radius
+        toggle: true
+        checked: root.reserveOn
+        tooltipText: root.reserveOn ? "Overlay instead of reserving" : "Reserve screen space"
+        onClicked: Settings.setPanelReserveFor(root.side, !root.reserveOn)
     }
     // Close
     AppButton {

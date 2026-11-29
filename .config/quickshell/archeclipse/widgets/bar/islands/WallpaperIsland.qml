@@ -35,8 +35,8 @@ Column {
             Registry.register(root.registryKey(), body);
     }
     Component.onDestruction: {
-        Registry.unregister("wallpaper-island");
-        Registry.unregister(root.registryKey());
+        Registry.unregister("wallpaper-island", body);
+        Registry.unregister(root.registryKey(), body);
     }
     function registryKey() {
         return `wallpaper-island-${root.monitorName || Registry.monitorName}`;

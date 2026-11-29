@@ -1798,6 +1798,8 @@ Item {
         Settings.barOrientation = true;
         Settings.leftPanelWidth = 400;
         Settings.rightPanelWidth = 250;
+        Settings.leftPanelReserve = false;
+        Settings.rightPanelReserve = false;
         Settings.leftPanelByMonitor = ({});
         Settings.rightPanelByMonitor = ({});
         Settings.leftPanelHotZone = true;
